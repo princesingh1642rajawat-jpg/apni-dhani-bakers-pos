@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Apni Dhani Bakers — Scratch & Win</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; background: linear-gradient(135deg, #fffbeb, #fde68a);
+      display: flex; align-items: center; justify-content: center; padding: 16px; color: #1f2937;
+    }
+    .card {
+      background: #fff; width: 100%; max-width: 390px; border-radius: 20px;
+      padding: 20px; text-align: center; box-shadow: 0 12px 30px rgba(180,83,9,0.18);
+      border: 2px solid #f59e0b;
+    }
+    .logo {
+      width: 68px; height: 68px; border-radius: 16px; object-fit: cover;
+      border: 2px solid #f59e0b; margin-bottom: 6px;
+    }
+    h1 { margin: 4px 0; font-size: 20px; color: #b45309; }
+    .sub { font-size: 12.5px; color: #6b7280; margin-bottom: 12px; }
+    .meta-box {
+      background: #fffbeb; border: 1px dashed #f59e0b; border-radius: 10px;
+      padding: 8px 12px; font-size: 13px; margin-bottom: 14px;
+    }
+    .scratch-wrap {
+      position: relative; width: 290px; height: 155px; margin: 0 auto 14px;
+      border-radius: 16px; overflow: hidden; border: 2px solid #d97706;
+      user-select: none; touch-action: none;
+    }
+    .reward-layer {
+      position: absolute; inset: 0; background: linear-gradient(135deg, #fef3c7, #fde68a);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 12px;
+    }
+    .reward-title { font-size: 24px; font-weight: 900; color: #b45309; }
+    .reward-desc { font-size: 12.5px; color: #374151; margin-top: 4px; }
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+    .review-btn {
+      display: block; background: #16a34a; color: #fff; text-decoration: none;
+      padding: 12px; border-radius: 12px; font-weight: 700; font-size: 14px; margin-top: 10px;
+    }
+    .rules {
+      font-size: 11.5px; color: #6b7280; margin-top: 12px; line-height: 1.45;
+      background: #f9fafb; padding: 10px; border-radius: 10px; text-align: left;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <img class="logo" src="logo.png" alt="Logo" onerror="this.style.display='none'" />
+    <h1>APNI DHANI BAKERS</h1>
+    <div class="sub">Sawai Madhopur • Scratch & Win Reward</div>
+
+    <div class="meta-box" id="metaBox">Loading coupon...</div>
+
+    <div class="scratch-wrap">
+      <div class="reward-layer" id="rewardLayer"></div>
+      <canvas id="scratchCanvas" width="290" height="155"></canvas>
+    </div>
+
+    <div id="hintText" style="font-size:12.5px; font-weight:600; color:#b45309;">
+      👆 Upar silver card ko ungli se scratch karein!
+    </div>
+
+    <a class="review-btn" href="https://share.google/yvDabqYIa8FMRY3PWP" target="_blank">
+      ⭐ Google Par 5-Star Review Dein
+    </a>
+
+    <div class="rules">
+      <b>Coupon Rules:</b><br>
+      1. ₹200 ya usse zyada ke bill par Google par <b>5-Star Review</b> dekar screenshot WhatsApp par bhejein.<br>
+      2. Ek coupon code sirf ek baar agle bill par redeem hoga.
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const raw = params.get("d");
+    let data = { code: "ADB-DEMO", billNo: "INV-1001", custName: "Customer", total: 250, reward: 15 };
+
+    if (raw) {
+      try {
+        data = JSON.parse(decodeURIComponent(escape(atob(raw))));
+      } catch (e) {}
+    }
+
+    document.getElementById("metaBox").innerHTML =
+      `Coupon Code: <b>${data.code}</b> &nbsp;|&nbsp; Bill: <b>${data.billNo}</b><br>Customer: <b>${data.custName}</b> (₹${data.total})`;
+
+    const rewardLayer = document.getElementById("rewardLayer");
+    if (data.total < 200) {
+      rewardLayer.innerHTML = `
+        <div class="reward-title" style="font-size:18px;">₹200+ Bill Required</div>
+        <div class="reward-desc">Agli baar ₹200+ ke bill par 5-Star Review dekar ₹5 se ₹30 tak jeetein!</div>
+      `;
+    } else if (data.reward > 0) {
+      rewardLayer.innerHTML = `
+        <div class="reward-title">🎉 ₹${data.reward} OFF!</div>
+        <div class="reward-desc">Code <b>${data.code}</b> — 5-Star Review screenshot dikha kar agle bill par use karein.</div>
+      `;
+    } else {
+      rewardLayer.innerHTML = `
+        <div class="reward-title" style="font-size:19px;">Better Luck Next Time!</div>
+        <div class="reward-desc">Apni Dhani Bakers se judne ke liye shukriya 🎂</div>
+      `;
+    }
+
+    const storageKey = "adb_scratched_" + data.code;
+    const canvas = document.getElementById("scratchCanvas");
+    const ctx = canvas.getContext("2d");
+
+    if (localStorage.getItem(storageKey) === "1") {
+      canvas.style.display = "none";
+      document.getElementById("hintText").innerText = "✅ Coupon scratch ho chuka hai!";
+    } else {
+      ctx.fillStyle = "#9ca3af";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 16px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("✨ SCRATCH HERE ✨", canvas.width / 2, canvas.height / 2 + 6);
+
+      let isDrawing = false;
+      function scratch(x, y) {
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.beginPath();
+        ctx.arc(x, y, 22, 0, Math.PI * 2);
+        ctx.fill();
+        checkReveal();
+      }
+
+      function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: (clientX - rect.left) * (canvas.width / rect.width),
+          y: (clientY - rect.top) * (canvas.height / rect.height)
+        };
+      }
+
+      canvas.addEventListener("mousedown", e => { isDrawing = true; const p = getPos(e); scratch(p.x, p.y); });
+      canvas.addEventListener("mousemove", e => { if (!isDrawing) return; const p = getPos(e); scratch(p.x, p.y); });
+      window.addEventListener("mouseup", () => { isDrawing = false; });
+
+      canvas.addEventListener("touchstart", e => { isDrawing = true; const p = getPos(e); scratch(p.x, p.y); });
+      canvas.addEventListener("touchmove", e => { if (!isDrawing) return; const p = getPos(e); scratch(p.x, p.y); });
+      window.addEventListener("touchend", () => { isDrawing = false; });
+
+      function checkReveal() {
+        const img = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        let cleared = 0;
+        for (let i = 3; i < img.length; i += 4) {
+          if (img[i] === 0) cleared++;
+        }
+        if (cleared / (canvas.width * canvas.height) > 0.45) {
+          canvas.style.display = "none";
+          localStorage.setItem(storageKey, "1");
+          document.getElementById("hintText").innerText = "🎊 Mubarak ho! Reward unlock ho gaya!";
+        }
+      }
+    }
+  </script>
+</body>
+</html>
