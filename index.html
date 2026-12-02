@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Apni Dhani Bakers — POS, Cake Booking & Hisab</title>
+  <style>
+    :root {
+      --bg: #f6f3ee;
+      --card: #ffffff;
+      --ink: #1e1916;
+      --muted: #6e6259;
+      --brand: #9a3412;
+      --brand-dark: #7c2d12;
+      --brand-soft: #ffedd5;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --danger: #b91c1c;
+      --line: #e7dfd5;
+      --shadow: 0 8px 20px rgba(30, 25, 22, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: 32px;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, var(--brand-dark), var(--brand));
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+    .brand-title { font-size: 18px; font-weight: 700; letter-spacing: 0.2px; }
+    .brand-sub { font-size: 11px; opacity: 0.9; margin-top: 2px; }
+    .lock-btn {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: #fff;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lock-btn.unlocked { background: #15803d; border-color: #22c55e; }
+
+    .container { max-width: 960px; margin: 0 auto; padding: 12px; }
+
+    /* AI Command Bar */
+    .ai-bar {
+      background: #fffaf5;
+      border: 1px solid #e6d5c3;
+      border-radius: 14px;
+      padding: 10px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .ai-row { display: flex; gap: 8px; align-items: center; }
+    .ai-mic {
+      background: var(--brand-dark);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .ai-mic.listening { background: var(--danger); }
+    .ai-input {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 12px;
+      border: 1px solid #d6c2ad;
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fff;
+    }
+    .ai-run {
+      background: var(--ok);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .ai-status { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.35; }
+
+    /* Nav Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      padding: 9px 6px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+      line-height: 1.25;
+    }
+    .tab-btn.active {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+    }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* Cards & Inputs */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .card-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+
+    input[type="text"], input[type="number"], input[type="date"], input[type="time"], select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--ink);
+    }
+    input[type="file"] {
+      width: 100%;
+      padding: 8px;
+      border: 1px dashed #c7b6a4;
+      border-radius: 10px;
+      background: #faf7f2;
+      font-size: 13px;
+    }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; margin-top: 10px; }
+    label:first-child { margin-top: 0; }
+
+    /* Photo Preview & Thumbnails */
+    .photo-preview-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .photo-preview-img {
+      width: 58px;
+      height: 58px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #faf7f2;
+    }
+    .item-thumb {
+      width: 100%;
+      height: 105px;
+      object-fit: cover;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: #faf7f2;
+      margin-bottom: 6px;
+    }
+    .manage-thumb {
+      width: 48px;
+      height: 48px;
+      object-fit: cover;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: #faf7f2;
+      flex-shrink: 0;
+    }
+
+    /* Scratch Coupon Card */
+    .scratch-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1.5px dashed #d97706;
+      background: #fffbeb;
+    }
+    .scratch-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .scratch-cover {
+      margin-top: 8px;
+      padding: 12px;
+      border-radius: 10px;
+      text-align: center;
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+    }
+    .scratch-cover.locked {
+      background: linear-gradient(135deg, #b45309, #d97706);
+      color: #fff;
+      letter-spacing: 0.4px;
+    }
+    .scratch-cover.revealed {
+      background: #dcfce7;
+      color: #14532d;
+      border: 1px solid #86efac;
+    }
+
+    /* Booking Item Picker Box */
+    .picker-box {
+      background: #faf7f2;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      margin-top: 10px;
+    }
+    .picker-title { font-size: 13px; font-weight: 700; color: var(--brand-dark); margin-bottom: 8px; }
+
+    /* Menu Grid */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .item-card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      background: #fffdfb;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .item-name { font-weight: 700; font-size: 14px; line-height: 1.25; }
+    .item-cat { font-size: 11px; color: var(--muted); }
+    .size-pills { display: flex; flex-wrap: wrap; gap: 4px; }
+    .size-pill {
+      font-size: 11px;
+      padding: 4px 7px;
+      border-radius: 8px;
+      border: 1px solid #d6c2ad;
+      background: #fff;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .size-pill.active {
+      background: var(--brand-soft);
+      border-color: var(--brand);
+      color: var(--brand-dark);
+    }
+    .item-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 2px; }
+    .item-price { font-weight: 700; font-size: 14px; color: var(--brand-dark); }
+    .item-profit { font-size: 11px; color: var(--ok); font-weight: 600; }
+    .add-btn {
+      background: var(--brand);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Unified Bill & Booking Items List */
+    .cart-empty { text-align: center; color: var(--muted); font-size: 13px; padding: 14px 0; }
+    .cart-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px dashed var(--line);
+      gap: 8px;
+    }
+    .cart-info { flex: 1; min-width: 0; }
+    .cart-title { font-size: 13px; font-weight: 700; }
+    .cart-sub { font-size: 11px; color: var(--muted); }
+    .qty-box { display: flex; align-items: center; gap: 6px; }
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #f8f5f0;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .qty-val { font-size: 13px; font-weight: 700; min-width: 18px; text-align: center; }
+
+    .bill-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .disc-wrap {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .disc-type {
+      width: auto !important;
+      padding: 10px 8px !important;
+      font-weight: 700 !important;
+    }
+
+    .pay-modes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .pay-btn {
+      padding: 9px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #fff;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .pay-btn.active {
+      background: var(--brand-soft);
+      border-color: var(--brand);
+      color: var(--brand-dark);
+    }
+
+    .summary-box {
+      background: #faf7f2;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 12px;
+    }
+    .sum-line { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+    .sum-total { font-size: 17px; font-weight: 800; color: var(--ink); border-top: 1px solid var(--line); padding-top: 6px; margin-top: 6px; }
+    .sum-profit { color: var(--ok); font-weight: 700; }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1.7fr 1fr 1fr 1fr;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .btn-primary { background: var(--ok); color: #fff; border: none; border-radius: 10px; padding: 11px 8px; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .btn-sec { background: #1e293b; color: #fff; border: none; border-radius: 10px; padding: 11px 6px; font-weight: 600; font-size: 12px; cursor: pointer; }
+    .btn-wa { background: #16a34a; color: #fff; border: none; border-radius: 10px; padding: 11px 6px; font-weight: 600; font-size: 12px; cursor: pointer; }
+    .btn-star { background: #d97706; color: #fff; border: none; border-radius: 10px; padding: 11px 6px; font-weight: 600; font-size: 12px; cursor: pointer; }
+
+    /* Presets, Booking & Manage List */
+    .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .preset-btn {
+      background: var(--warn-soft);
+      border: 1px solid #f59e0b;
+      color: var(--warn);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .manage-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+      gap: 8px;
+    }
+    .manage-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .btn-sm { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: #fff; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .btn-del { color: var(--danger); border-color: #fecaca; background: #fef2f2; }
+    .btn-move { color: var(--brand-dark); border-color: #fed7aa; background: var(--brand-soft); }
+
+    .hidden { display: none !important; }
+
+    @media print {
+      header, .ai-bar, .tabs, #menu-card, .action-grid, .bill-controls, .pay-modes, .scratch-box { display: none !important; }
+      body { background: #fff; }
+      .card { box-shadow: none; border: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="brand-title">Apni Dhani Bakers</div>
+    <div class="brand-sub">POS, Cake Booking & Hisab</div>
+  </div>
+  <button type="button" id="lockBtn" class="lock-btn" onclick="toggleProfitLock()">🔒 Profit: LOCK</button>
+</header>
+
+<div class="container">
+  <!-- AI / Voice Command Bar -->
+  <div class="ai-bar">
+    <div class="ai-row">
+      <button type="button" id="micBtn" class="ai-mic" onclick="toggleVoice()">🎤 Bolen</button>
+      <input type="text" id="aiInput" class="ai-input" placeholder='Jaise: "2 black forest cake 1kg", "20 off", "upi", "bill save"' onkeydown="if(event.key==='Enter') runAiCommand()" />
+      <button type="button" class="ai-run" onclick="runAiCommand()">Run</button>
+    </div>
+    <div id="aiStatus" class="ai-status">AI Ready: Bol kar ya likh kar item, cake booking, discount, payment ya bill save command dein.</div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <div class="tabs">
+    <button type="button" id="tabBtn-pos" class="tab-btn active" onclick="switchTab('pos', this)">🧾 Billing</button>
+    <button type="button" id="tabBtn-booking" class="tab-btn" onclick="switchTab('booking', this)">🎂 Cake Book</button>
+    <button type="button" id="tabBtn-items" class="tab-btn" onclick="switchTab('items', this)">📋 Items</button>
+    <button type="button" id="tabBtn-hisab" class="tab-btn" onclick="switchTab('hisab', this)">📒 Hisab</button>
+  </div>
+
+  <!-- TAB 1: BILLING (Unified Single Bill) -->
+  <div id="tab-pos" class="section active">
+    <div class="card" id="menu-card">
+      <div class="card-title">
+        <span>Menu Items</span>
+        <span id="menuCount" style="font-size:12px;color:var(--muted);">0 items</span>
+      </div>
+      <input type="text" id="posSearch" placeholder="Item khojein (jaise: Cake, Burger, Coffee)..." oninput="renderPosMenu()" />
+      <div id="posMenuGrid" class="menu-grid"></div>
+    </div>
+
+    <div class="card" id="bill-card">
+      <div class="card-title">
+        <span>Current Bill</span>
+        <button type="button" class="btn-sm btn-del" onclick="clearCart()">Clear Bill</button>
+      </div>
+
+      <div id="cartList"></div>
+
+      <div class="bill-controls">
+        <div>
+          <label>Customer Name (Optional)</label>
+          <input type="text" id="custName" placeholder="Customer naam / mobile" />
+        </div>
+        <div>
+          <label>Bill Discount</label>
+          <div class="disc-wrap">
+            <select id="discountType" class="disc-type" onchange="renderCart()">
+              <option value="amt">₹</option>
+              <option value="pct">%</option>
+            </select>
+            <input type="number" id="discountInput" value="0" min="0" oninput="renderCart()" />
+          </div>
+        </div>
+      </div>
+
+      <label>Payment Mode</label>
+      <div class="pay-modes">
+        <button type="button" class="pay-btn active" data-pay="Cash" onclick="setPaymentMode('Cash')">💵 Cash</button>
+        <button type="button" class="pay-btn" data-pay="UPI" onclick="setPaymentMode('UPI')">📱 UPI</button>
+        <button type="button" class="pay-btn" data-pay="Baki" onclick="setPaymentMode('Baki')">📒 Baki</button>
+      </div>
+
+      <!-- Scratch Coupon Box -->
+      <div class="scratch-box">
+        <div class="scratch-top">
+          <span style="font-size:12px;font-weight:700;color:#92400e;">🎟️ Customer Scratch Coupon</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn-sm" onclick="generateNewScratchCoupon()">Naya Coupon</button>
+            <button type="button" class="btn-sm" onclick="applyCouponToBill()">Discount Mein Lagayein</button>
+          </div>
+        </div>
+        <div id="scratchCover" class="scratch-cover locked" onclick="revealScratchCoupon()">
+          Tap / Scratch karein — Reward dekhne ke liye
+        </div>
+      </div>
+
+      <div class="summary-box">
+        <div class="sum-line"><span>Subtotal</span><span id="subTotalText">₹0</span></div>
+        <div class="sum-line"><span>Bill Discount</span><span id="discText">- ₹0</span></div>
+        <div class="sum-line sum-profit hidden" id="profitRow"><span>Est. Profit</span><span id="profitText">₹0</span></div>
+        <div class="sum-line sum-total"><span>Grand Total</span><span id="grandTotalText">₹0</span></div>
+      </div>
+
+      <div class="action-grid">
+        <button type="button" class="btn-primary" onclick="saveBill()">💾 Save (<span id="payLabel">Cash</span>)</button>
+        <button type="button" class="btn-sec" onclick="window.print()">🖨️ PDF</button>
+        <button type="button" class="btn-wa" onclick="shareWhatsApp()">📲 WA</button>
+        <button type="button" class="btn-star" onclick="openGoogleReview()">⭐ Review</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: CAKE BOOKING WITH ITEM ADD -->
+  <div id="tab-booking" class="section">
+    <div class="card">
+      <div class="card-title"><span>Nayi Cake Booking</span></div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div>
+          <label>Customer Name</label>
+          <input type="text" id="bkCustName" placeholder="Customer ka naam" />
+        </div>
+        <div>
+          <label>Phone Number</label>
+          <input type="text" id="bkPhone" placeholder="Mobile number" />
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div>
+          <label>Delivery / Pickup Date</label>
+          <input type="date" id="bkDate" />
+        </div>
+        <div>
+          <label>Time</label>
+          <input type="time" id="bkTime" />
+        </div>
+      </div>
+
+      <div class="picker-box">
+        <div class="picker-title">1. Menu se Cake / Item Add Karein</div>
+        <label style="margin-top:0;">Menu Item Chunein</label>
+        <select id="bkMenuSelect" onchange="onBookingMenuSelectChange()"></select>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+          <div>
+            <label>Size / Weight</label>
+            <select id="bkMenuSizeSelect" onchange="onBookingSizeSelectChange()"></select>
+          </div>
+          <div>
+            <label>Rate (₹)</label>
+            <input type="number" id="bkMenuRate" min="0" />
+          </div>
+          <div>
+            <label>Qty</label>
+            <input type="number" id="bkMenuQty" value="1" min="1" />
+          </div>
+        </div>
+
+        <button type="button" class="add-btn" style="width:100%;margin-top:10px;padding:9px;" onclick="addMenuItemToBooking()">+ Menu Item Booking Mein Add Karein</button>
+      </div>
+
+      <div class="picker-box">
+        <div class="picker-title">2. Ya Custom / Extra Item Add Karein</div>
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;">
+          <div>
+            <label style="margin-top:0;">Custom Cake / Item Name</label>
+            <input type="text" id="bkCustomName" placeholder="Jaise: Photo Cake / Candle Set" />
+          </div>
+          <div>
+            <label style="margin-top:0;">Size</label>
+            <input type="text" id="bkCustomSize" placeholder="1kg / Pack" />
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div>
+            <label>Rate (₹)</label>
+            <input type="number" id="bkCustomRate" placeholder="550" min="0" />
+          </div>
+          <div>
+            <label>Qty</label>
+            <input type="number" id="bkCustomQty" value="1" min="1" />
+          </div>
+        </div>
+        <button type="button" class="btn-sm" style="width:100%;margin-top:10px;padding:8px;background:#fff;" onclick="addCustomItemToBooking()">+ Custom Item Add Karein</button>
+      </div>
+
+      <label style="margin-top:12px;">Booking Items List</label>
+      <div id="bkItemsList" style="border:1px solid var(--line);border-radius:10px;padding:4px 10px;background:#fffdfb;"></div>
+
+      <label>Cake Par Likhne Wala Message / Design Note</label>
+      <input type="text" id="bkMessage" placeholder="Jaise: Happy Birthday Prince • Photo / Theme note" />
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div>
+          <label>Total Amount (₹)</label>
+          <input type="number" id="bkTotal" value="0" min="0" oninput="updateBookingBalancePreview()" />
+        </div>
+        <div>
+          <label>Advance Received (₹)</label>
+          <input type="number" id="bkAdvance" value="0" min="0" oninput="updateBookingBalancePreview()" />
+        </div>
+      </div>
+
+      <div class="summary-box">
+        <div class="sum-line sum-total"><span>Balance / Baki</span><span id="bkBalanceText">₹0</span></div>
+      </div>
+
+      <button type="button" class="btn-primary" style="width:100%;margin-top:12px;" onclick="saveCakeBooking()">🎂 Cake Booking Save Karein</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Saved Cake Bookings (<span id="bookingCount">0</span>)</span>
+      </div>
+      <div id="bookingList"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: ADD / EDIT ITEMS WITH PHOTO & CUSTOM SIZE RATES -->
+  <div id="tab-items" class="section">
+    <div class="card">
+      <div class="card-title"><span id="formHeading">Naya Item Add Karein</span></div>
+      <input type="hidden" id="editItemId" />
+
+      <label>Item Name</label>
+      <input type="text" id="itemName" placeholder="Jaise: Chocolate Truffle Cake" />
+
+      <label>Category</label>
+      <select id="itemCategory">
+        <option value="Cake">Cake</option>
+        <option value="Pastry">Pastry</option>
+        <option value="Fast Food">Fast Food</option>
+        <option value="Beverages">Beverages</option>
+        <option value="Bakery & Snacks">Bakery & Snacks</option>
+        <option value="Decoration">Decoration</option>
+      </select>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div>
+          <label>Base Buy/Cost Price (₹)</label>
+          <input type="number" id="itemCost" placeholder="140" min="0" />
+        </div>
+        <div>
+          <label>Base Sell Price (₹)</label>
+          <input type="number" id="itemSell" placeholder="200" min="0" />
+        </div>
+      </div>
+
+      <label>Weight / Size Options (Custom Rate ke liye Size:Price likhein)</label>
+      <input type="text" id="itemSizes" placeholder="Jaise: Small:200, Medium:350, Large:600 ya 500g, 1kg" />
+      <div style="font-size:11px;color:var(--muted);margin-top:5px;line-height:1.4;">
+        • Custom rate ke liye <b>Size:Rate</b> likhein (jaise <code>Small:200, Medium:350, Large:600</code>).<br>
+        • Bina <code>:</code> ke likhne par (jaise <code>500g, 1kg, 1.5kg</code>) base price se 1x, 2x, 3x rate lagega.<br>
+        • Khali chhodne par sirf Base Sell Price chalega.
+      </div>
+
+      <div class="preset-row">
+        <button type="button" class="preset-btn" onclick="applySizePreset('500g, 1kg, 1.5kg')">500g / 1kg / 1.5kg</button>
+        <button type="button" class="preset-btn" onclick="applySizePreset('450g, 900g, 1350g')">450g / 900g / 1350g</button>
+        <button type="button" class="preset-btn" onclick="applySizePreset('Small:200, Medium:350, Large:550')">Small:200 / Medium:350 / Large:550</button>
+        <button type="button" class="preset-btn" onclick="applySizePreset('')">Clear</button>
+      </div>
+
+      <label>Item Photo / Image (Optional)</label>
+      <input type="file" id="itemPhotoInput" accept="image/*" onchange="handleItemPhotoSelect(event)" />
+      <div class="photo-preview-box">
+        <img id="itemPhotoPreview" class="photo-preview-img hidden" alt="Preview" />
+        <button type="button" id="removePhotoBtn" class="btn-sm btn-del hidden" onclick="clearItemPhoto()">Remove Photo</button>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:14px;">
+        <button type="button" class="btn-primary" style="flex:1;" onclick="saveMenuItem()">💾 Item Save</button>
+        <button type="button" class="btn-sm" onclick="resetItemForm()">Reset</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Saved Menu Items (<span id="savedCount">0</span>)</span>
+      </div>
+      <input type="text" id="manageSearch" placeholder="Saved items mein khojein..." oninput="renderManageList()" />
+      <div id="manageList" style="margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: HISAB, GOOGLE REVIEW & SAVED BILLS -->
+  <div id="tab-hisab" class="section">
+    <div class="card">
+      <div class="card-title"><span>⭐ Google Review Link Setup</span></div>
+      <label style="margin-top:0;">Apni Bakery ka Google Review Link Paste Karein</label>
+      <div style="display:flex;gap:8px;">
+        <input type="text" id="googleReviewUrlInput" placeholder="https://g.page/r/... ya search link" />
+        <button type="button" class="btn-primary" style="white-space:nowrap;" onclick="saveGoogleReviewUrl()">Save Link</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Aaj Ka Hisab</span>
+        <button type="button" class="btn-sm btn-del" onclick="clearAllBills()">Clear History</button>
+      </div>
+      <div class="summary-box" style="margin-top:0;">
+        <div class="sum-line"><span>Total Bills</span><strong id="histCount">0</strong></div>
+        <div class="sum-line"><span>Total Discount Diya</span><strong id="histDisc">₹0</strong></div>
+        <div class="sum-line"><span>Cash + UPI Sale</span><strong id="histPaid">₹0</strong></div>
+        <div class="sum-line"><span>Baki (Udhar)</span><strong id="histBaki" style="color:var(--danger);">₹0</strong></div>
+        <div class="sum-line sum-total"><span>Total Sale</span><span id="histTotal">₹0</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Recent Bills</span></div>
+      <div id="billHistoryList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_ITEMS = "adb_pos_items_v2";
+  const STORAGE_BILLS = "adb_pos_bills_v2";
+  const STORAGE_BOOKINGS = "adb_pos_cake_bookings_v2";
+  const STORAGE_REVIEW_URL = "adb_pos_google_review_url_v1";
+
+  const DEFAULT_ITEMS = [
+    { id: "i1", name: "Black Forest Cake", category: "Cake", cost: 160, sell: 250, sizesRaw: "500g:250, 1kg:480, 1.5kg:700", photo: "" },
+    { id: "i2", name: "Chocolate Truffle Cake", category: "Cake", cost: 200, sell: 300, sizesRaw: "500g:300, 1kg:580, 2kg:1100", photo: "" },
+    { id: "i3", name: "Pineapple Cake", category: "Cake", cost: 140, sell: 220, sizesRaw: "500g:220, 1kg:420", photo: "" },
+    { id: "i4", name: "Veg Burger", category: "Fast Food", cost: 25, sell: 50, sizesRaw: "", photo: "" },
+    { id: "i5", name: "Paneer Pizza", category: "Fast Food", cost: 65, sell: 120, sizesRaw: "Small:120, Medium:210, Large:320", photo: "" },
+    { id: "i6", name: "Cold Coffee", category: "Beverages", cost: 30, sell: 60, sizesRaw: "", photo: "" },
+    { id: "i7", name: "Aloo Patties", category: "Bakery & Snacks", cost: 12, sell: 25, sizesRaw: "", photo: "" }
+  ];
+
+  const COUPON_POOL = [
+    { code: "SWAD10", amount: 10 },
+    { code: "SWEET20", amount: 20 },
+    { code: "BAKERY25", amount: 25 },
+    { code: "FLAT30", amount: 30 },
+    { code: "SPECIAL50", amount: 50 }
+  ];
+
+  let items = JSON.parse(localStorage.getItem(STORAGE_ITEMS) || "null") || DEFAULT_ITEMS;
+  let bills = JSON.parse(localStorage.getItem(STORAGE_BILLS) || "[]");
+  let bookings = JSON.parse(localStorage.getItem(STORAGE_BOOKINGS) || "[]");
+  let googleReviewUrl = localStorage.getItem(STORAGE_REVIEW_URL) || "https://www.google.com/search?q=Apni+Dhani+Bakers+Sawai+Madhopur+reviews";
+
+  let cart = [];
+  let draftBookingItems = [];
+  let selectedSizeByItem = {};
+  let paymentMode = "Cash";
+  let profitUnlocked = false;
+  let currentCoupon = COUPON_POOL[0];
+  let couponRevealed = false;
+  let draftPhotoData = "";
+
+  function saveStorage() {
+    try {
+      localStorage.setItem(STORAGE_ITEMS, JSON.stringify(items));
+      localStorage.setItem(STORAGE_BILLS, JSON.stringify(bills));
+      localStorage.setItem(STORAGE_BOOKINGS, JSON.stringify(bookings));
+      localStorage.setItem(STORAGE_REVIEW_URL, googleReviewUrl);
+    } catch (e) {
+      alert("Browser storage full ho gayi hai—kuch photos ya purana data kam karein.");
+    }
+  }
+
+  /* Photo Compress & Preview */
+  function compressImageFile(file, maxSize = 360, quality = 0.72) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          let w = img.width;
+          let h = img.height;
+          if (w > h && w > maxSize) {
+            h = Math.round((h * maxSize) / w);
+            w = maxSize;
+          } else if (h >= w && h > maxSize) {
+            w = Math.round((w * maxSize) / h);
+            h = maxSize;
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.onerror = reject;
+        img.src = ev.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function renderPhotoPreview() {
+    const img = document.getElementById("itemPhotoPreview");
+    const remBtn = document.getElementById("removePhotoBtn");
+    if (!img || !remBtn) return;
+    if (draftPhotoData) {
+      img.src = draftPhotoData;
+      img.classList.remove("hidden");
+      remBtn.classList.remove("hidden");
+    } else {
+      img.src = "";
+      img.classList.add("hidden");
+      remBtn.classList.add("hidden");
+    }
+  }
+
+  async function handleItemPhotoSelect(event) {
+    const file = event.target && event.target.files && event.target.files[0];
+    if (!file) return;
+    try {
+      draftPhotoData = await compressImageFile(file);
+      renderPhotoPreview();
+    } catch (e) {
+      alert("Photo load nahi ho payi—dusri photo try karein.");
+    }
+  }
+
+  function clearItemPhoto() {
+    draftPhotoData = "";
+    const fi = document.getElementById("itemPhotoInput");
+    if (fi) fi.value = "";
+    renderPhotoPreview();
+  }
+
+  /* Scratch Coupon Helpers */
+  function renderScratchCoupon() {
+    const el = document.getElementById("scratchCover");
+    if (!el) return;
+    if (!couponRevealed) {
+      el.className = "scratch-cover locked";
+      el.textContent = "Tap / Scratch karein — Reward dekhne ke liye";
+    } else {
+      el.className = "scratch-cover revealed";
+      el.textContent = `🎉 Code: ${currentCoupon.code} — ₹${currentCoupon.amount} Off Reward!`;
+    }
+  }
+
+  function revealScratchCoupon() {
+    couponRevealed = true;
+    renderScratchCoupon();
+  }
+
+  function generateNewScratchCoupon() {
+    const next = COUPON_POOL[Math.floor(Math.random() * COUPON_POOL.length)];
+    currentCoupon = next;
+    couponRevealed = false;
+    renderScratchCoupon();
+    setAiStatus("Naya scratch coupon taiyar hai.", false);
+  }
+
+  function applyCouponToBill() {
+    couponRevealed = true;
+    renderScratchCoupon();
+    document.getElementById("discountType").value = "amt";
+    document.getElementById("discountInput").value = currentCoupon.amount;
+    renderCart();
+    setAiStatus(`Coupon ${currentCoupon.code} (₹${currentCoupon.amount} discount) bill mein lagaya gaya.`, false);
+  }
+
+  /* Google Review Helpers */
+  function saveGoogleReviewUrl() {
+    const val = (document.getElementById("googleReviewUrlInput").value || "").trim();
+    if (!val) {
+      alert("Kripya Google Review link dalein.");
+      return;
+    }
+    googleReviewUrl = val.startsWith("http") ? val : "https://" + val;
+    saveStorage();
+    setAiStatus("Google Review link save ho gaya!", false);
+    alert("Google Review link save ho gaya!");
+  }
+
+  function openGoogleReview() {
+    window.open(googleReviewUrl, "_blank");
+  }
+
+  /* Custom Size Parser: supports "Small:200, Medium:350" & auto multiplier "500g, 1kg" */
+  function parseSizeOptions(rawInput, baseSell, baseCost) {
+    const sellBase = Number(baseSell) || 0;
+    const costBase = Number(baseCost) || 0;
+    if (!rawInput || !String(rawInput).trim()) {
+      return [{ label: "Regular", price: sellBase, cost: costBase }];
+    }
+
+    return String(rawInput)
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .map((entry, idx) => {
+        const mult = idx + 1;
+        const cIdx = entry.indexOf(":");
+        if (cIdx !== -1) {
+          const label = entry.slice(0, cIdx).trim();
+          const custom = parseFloat(entry.slice(cIdx + 1).trim());
+          const valid = !Number.isNaN(custom) && custom >= 0;
+          const price = valid ? custom : sellBase * mult;
+          const cost = valid && sellBase > 0 ? Math.round(costBase * (price / sellBase)) : costBase * mult;
+          return { label, price, cost };
+        }
+        return { label: entry, price: sellBase * mult, cost: costBase * mult };
+      });
+  }
+
+  function toggleProfitLock() {
+    profitUnlocked = !profitUnlocked;
+    const btn = document.getElementById("lockBtn");
+    btn.textContent = profitUnlocked ? "🔓 Profit: OPEN" : "🔒 Profit: LOCK";
+    btn.classList.toggle("unlocked", profitUnlocked);
+    document.getElementById("profitRow").classList.toggle("hidden", !profitUnlocked);
+    renderPosMenu();
+    renderCart();
+  }
+
+  function switchTab(tab, el) {
+    document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+    const targetBtn = el || document.getElementById("tabBtn-" + tab);
+    if (targetBtn) targetBtn.classList.add("active");
+    document.querySelectorAll(".section").forEach((s) => s.classList.remove("active"));
+    document.getElementById("tab-" + tab).classList.add("active");
+    if (tab === "hisab") {
+      document.getElementById("googleReviewUrlInput").value = googleReviewUrl;
+      renderHisab();
+    }
+    if (tab === "booking") {
+      populateBookingItemDropdown();
+      renderDraftBookingItems();
+      renderBookings();
+    }
+  }
+
+  /* Render POS Menu */
+  function renderPosMenu() {
+    const q = (document.getElementById("posSearch").value || "").trim().toLowerCase();
+    const filtered = items.filter(
+      (it) => it.name.toLowerCase().includes(q) || (it.category || "").toLowerCase().includes(q)
+    );
+    document.getElementById("menuCount").textContent = filtered.length + " items";
+
+    const grid = document.getElementById("posMenuGrid");
+    grid.innerHTML = filtered
+      .map((it) => {
+        const opts = parseSizeOptions(it.sizesRaw, it.sell, it.cost);
+        const selIdx = Math.min(selectedSizeByItem[it.id] || 0, opts.length - 1);
+        const activeOpt = opts[selIdx];
+        const profit = activeOpt.price - activeOpt.cost;
+
+        const pillsHtml =
+          opts.length > 1
+            ? `<div class="size-pills">${opts
+                .map(
+                  (o, i) =>
+                    `<button type="button" class="size-pill ${i === selIdx ? "active" : ""}" onclick="selectItemSize('${it.id}', ${i})">${o.label} • ₹${o.price}</button>`
+                )
+                .join("")}</div>`
+            : "";
+
+        const imgHtml = it.photo ? `<img src="${it.photo}" class="item-thumb" alt="${it.name}" />` : "";
+
+        return `
+          <div class="item-card">
+            <div>
+              ${imgHtml}
+              <div class="item-name">${it.name}</div>
+              <div class="item-cat">${it.category}</div>
+            </div>
+            ${pillsHtml}
+            <div class="item-footer">
+              <div>
+                <div class="item-price">₹${activeOpt.price}</div>
+                ${profitUnlocked ? `<div class="item-profit">+₹${profit}</div>` : ""}
+              </div>
+              <button type="button" class="add-btn" onclick="addToCart('${it.id}')">+ Add</button>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  function selectItemSize(itemId, idx) {
+    selectedSizeByItem[itemId] = idx;
+    renderPosMenu();
+  }
+
+  function addToCart(itemId, forceSizeLabel = null, qtyToAdd = 1, customItemData = null) {
+    if (customItemData) {
+      const key = "custom__" + customItemData.name + "__" + (customItemData.size || "Regular") + "__" + (customItemData.price || 0);
+      const existingCustom = cart.find((c) => c.key === key);
+      if (existingCustom) {
+        existingCustom.qty += qtyToAdd;
+      } else {
+        cart.push({
+          key,
+          itemId: null,
+          name: customItemData.name,
+          size: customItemData.size || "Regular",
+          price: Number(customItemData.price) || 0,
+          cost: Number(customItemData.cost) || 0,
+          qty: qtyToAdd
+        });
+      }
+      renderCart();
+      return;
+    }
+
+    const it = items.find((x) => x.id === itemId);
+    if (!it) return;
+    const opts = parseSizeOptions(it.sizesRaw, it.sell, it.cost);
+    let idx = Math.min(selectedSizeByItem[it.id] || 0, opts.length - 1);
+
+    if (forceSizeLabel) {
+      const foundIdx = opts.findIndex((o) => o.label.toLowerCase() === forceSizeLabel.toLowerCase());
+      if (foundIdx !== -1) idx = foundIdx;
+    }
+
+    const chosen = opts[idx];
+    const key = it.id + "__" + chosen.label;
+    const existing = cart.find((c) => c.key === key);
+
+    if (existing) {
+      existing.qty += qtyToAdd;
+    } else {
+      cart.push({
+        key,
+        itemId: it.id,
+        name: it.name,
+        size: chosen.label,
+        price: chosen.price,
+        cost: chosen.cost,
+        qty: qtyToAdd
+      });
+    }
+    renderCart();
+  }
+
+  function updateQty(key, delta) {
+    const idx = cart.findIndex((c) => c.key === key);
+    if (idx === -1) return;
+    cart[idx].qty += delta;
+    if (cart[idx].qty <= 0) cart.splice(idx, 1);
+    renderCart();
+  }
+
+  function clearCart() {
+    cart = [];
+    document.getElementById("discountInput").value = 0;
+    document.getElementById("discountType").value = "amt";
+    document.getElementById("custName").value = "";
+    couponRevealed = false;
+    renderScratchCoupon();
+    renderCart();
+  }
+
+  function setPaymentMode(mode) {
+    paymentMode = mode;
+    document.querySelectorAll(".pay-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.pay === mode);
+    });
+    document.getElementById("payLabel").textContent = mode;
+  }
+
+  function getComputedDiscount(subtotal) {
+    const rawVal = Math.max(0, Number(document.getElementById("discountInput").value) || 0);
+    const dtype = document.getElementById("discountType").value;
+    if (dtype === "pct") {
+      return Math.min(subtotal, Math.round((subtotal * Math.min(100, rawVal)) / 100));
+    }
+    return Math.min(subtotal, rawVal);
+  }
+
+  function renderCart() {
+    const list = document.getElementById("cartList");
+    if (!cart.length) {
+      list.innerHTML = `<div class="cart-empty">Abhi bill khali hai. Upar se item add karein ya AI se bolein.</div>`;
+    } else {
+      list.innerHTML = cart
+        .map(
+          (c) => `
+          <div class="cart-row">
+            <div class="cart-info">
+              <div class="cart-title">${c.name} <span style="color:var(--brand);font-size:12px;">(${c.size})</span></div>
+              <div class="cart-sub">₹${c.price} × ${c.qty} = ₹${c.price * c.qty}</div>
+            </div>
+            <div class="qty-box">
+              <button type="button" class="qty-btn" onclick="updateQty('${c.key}', -1)">−</button>
+              <span class="qty-val">${c.qty}</span>
+              <button type="button" class="qty-btn" onclick="updateQty('${c.key}', 1)">+</button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    const sub = cart.reduce((s, c) => s + c.price * c.qty, 0);
+    const totalCost = cart.reduce((s, c) => s + c.cost * c.qty, 0);
+    const disc = getComputedDiscount(sub);
+    const grand = Math.max(0, sub - disc);
+    const profit = grand - totalCost;
+
+    document.getElementById("subTotalText").textContent = "₹" + sub;
+    document.getElementById("discText").textContent = "- ₹" + disc;
+    document.getElementById("grandTotalText").textContent = "₹" + grand;
+    document.getElementById("profitText").textContent = "₹" + profit;
+  }
+
+  function saveBill() {
+    if (!cart.length) {
+      alert("Pehle bill mein kam se kam ek item add karein.");
+      return;
+    }
+    const sub = cart.reduce((s, c) => s + c.price * c.qty, 0);
+    const disc = getComputedDiscount(sub);
+    const total = Math.max(0, sub - disc);
+    const customer = (document.getElementById("custName").value || "Walk-in").trim();
+
+    bills.unshift({
+      id: "B" + Date.now(),
+      time: new Date().toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" }),
+      customer,
+      items: JSON.parse(JSON.stringify(cart)),
+      sub,
+      disc,
+      total,
+      paymentMode
+    });
+
+    saveStorage();
+    clearCart();
+    generateNewScratchCoupon();
+    setAiStatus("Bill save ho gaya! Total ₹" + total + " (" + paymentMode + ")", false);
+  }
+
+  function shareWhatsApp() {
+    if (!cart.length) {
+      alert("WhatsApp bhejne ke liye pehle bill mein item add karein.");
+      return;
+    }
+    const sub = cart.reduce((s, c) => s + c.price * c.qty, 0);
+    const disc = getComputedDiscount(sub);
+    const total = Math.max(0, sub - disc);
+    const lines = cart.map((c) => `• ${c.name} (${c.size}) x${c.qty} = ₹${c.price * c.qty}`);
+    const couponLine = `\n🎟️ Scratch Coupon: *${currentCoupon.code}* (₹${currentCoupon.amount} Off)`;
+    const reviewLine = googleReviewUrl ? `\n⭐ Google Review: ${googleReviewUrl}` : "";
+
+    const msg =
+      `*Apni Dhani Bakers*\n` +
+      `Swad Jo Apna Lage\n\n` +
+      lines.join("\n") +
+      `\n\nSubtotal: ₹${sub}` +
+      (disc ? `\nDiscount: -₹${disc}` : "") +
+      `\n*Total: ₹${total}* (${paymentMode})` +
+      couponLine +
+      reviewLine +
+      `\n\nDhanyavaad!`;
+
+    window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+  }
+
+  /* Cake Booking with Item Add Functions */
+  function populateBookingItemDropdown() {
+    const sel = document.getElementById("bkMenuSelect");
+    if (!sel) return;
+    const prevId = sel.value;
+    sel.innerHTML = items
+      .map((it) => `<option value="${it.id}">${it.name} (${it.category})</option>`)
+      .join("");
+    if (prevId && items.some((x) => x.id === prevId)) sel.value = prevId;
+    onBookingMenuSelectChange();
+  }
+
+  function onBookingMenuSelectChange() {
+    const id = document.getElementById("bkMenuSelect").value;
+    const it = items.find((x) => x.id === id);
+    const sizeSel = document.getElementById("bkMenuSizeSelect");
+    if (!it) return;
+    const opts = parseSizeOptions(it.sizesRaw, it.sell, it.cost);
+    sizeSel.innerHTML = opts
+      .map((o, i) => `<option value="${i}">${o.label} (₹${o.price})</option>`)
+      .join("");
+    sizeSel.value = "0";
+    onBookingSizeSelectChange();
+  }
+
+  function onBookingSizeSelectChange() {
+    const id = document.getElementById("bkMenuSelect").value;
+    const idx = Number(document.getElementById("bkMenuSizeSelect").value) || 0;
+    const it = items.find((x) => x.id === id);
+    if (!it) return;
+    const opts = parseSizeOptions(it.sizesRaw, it.sell, it.cost);
+    const opt = opts[idx] || opts[0];
+    document.getElementById("bkMenuRate").value = opt ? opt.price : it.sell;
+  }
+
+  function addMenuItemToBooking() {
+    const id = document.getElementById("bkMenuSelect").value;
+    const idx = Number(document.getElementById("bkMenuSizeSelect").value) || 0;
+    const it = items.find((x) => x.id === id);
+    if (!it) return;
+    const opts = parseSizeOptions(it.sizesRaw, it.sell, it.cost);
+    const opt = opts[idx] || { label: "Regular", price: it.sell };
+    const rate = Math.max(0, Number(document.getElementById("bkMenuRate").value) || opt.price);
+    const qty = Math.max(1, parseInt(document.getElementById("bkMenuQty").value, 10) || 1);
+
+    draftBookingItems.push({ name: it.name, size: opt.label, price: rate, qty, photo: it.photo || "" });
+    document.getElementById("bkMenuQty").value = 1;
+    syncBookingTotalFromItems();
+    renderDraftBookingItems();
+  }
+
+  function addCustomItemToBooking() {
+    const name = (document.getElementById("bkCustomName").value || "").trim();
+    const size = (document.getElementById("bkCustomSize").value || "Regular").trim();
+    const rate = Math.max(0, Number(document.getElementById("bkCustomRate").value) || 0);
+    const qty = Math.max(1, parseInt(document.getElementById("bkCustomQty").value, 10) || 1);
+
+    if (!name || rate <= 0) {
+      alert("Custom item ka naam aur rate bharein.");
+      return;
+    }
+
+    draftBookingItems.push({ name, size, price: rate, qty, photo: "" });
+    document.getElementById("bkCustomName").value = "";
+    document.getElementById("bkCustomSize").value = "";
+    document.getElementById("bkCustomRate").value = "";
+    document.getElementById("bkCustomQty").value = 1;
+    syncBookingTotalFromItems();
+    renderDraftBookingItems();
+  }
+
+  function removeDraftBookingItem(index) {
+    draftBookingItems.splice(index, 1);
+    syncBookingTotalFromItems();
+    renderDraftBookingItems();
+  }
+
+  function syncBookingTotalFromItems() {
+    const sum = draftBookingItems.reduce((acc, row) => acc + row.price * row.qty, 0);
+    document.getElementById("bkTotal").value = sum;
+    updateBookingBalancePreview();
+  }
+
+  function renderDraftBookingItems() {
+    const el = document.getElementById("bkItemsList");
+    if (!draftBookingItems.length) {
+      el.innerHTML = `<div class="cart-empty">Abhi booking mein koi item add nahi hua hai. Upar se item add karein.</div>`;
+      return;
+    }
+    el.innerHTML = draftBookingItems
+      .map(
+        (row, i) => `
+        <div class="cart-row">
+          <div class="manage-left">
+            ${row.photo ? `<img src="${row.photo}" class="manage-thumb" alt="${row.name}" />` : ""}
+            <div class="cart-info">
+              <div class="cart-title">${row.name} <span style="color:var(--brand);font-size:12px;">(${row.size})</span></div>
+              <div class="cart-sub">₹${row.price} × ${row.qty} = ₹${row.price * row.qty}</div>
+            </div>
+          </div>
+          <button type="button" class="btn-sm btn-del" onclick="removeDraftBookingItem(${i})">Remove</button>
+        </div>
+      `
+      )
+      .join("");
+  }
+
+  function updateBookingBalancePreview() {
+    const tot = Math.max(0, Number(document.getElementById("bkTotal").value) || 0);
+    const adv = Math.max(0, Number(document.getElementById("bkAdvance").value) || 0);
+    document.getElementById("bkBalanceText").textContent = "₹" + Math.max(0, tot - adv);
+  }
+
+  function saveCakeBooking() {
+    const customer = (document.getElementById("bkCustName").value || "").trim();
+    const phone = (document.getElementById("bkPhone").value || "").trim();
+    const date = document.getElementById("bkDate").value || "";
+    const time = document.getElementById("bkTime").value || "";
+    const message = (document.getElementById("bkMessage").value || "").trim();
+    const total = Math.max(0, Number(document.getElementById("bkTotal").value) || 0);
+    const advance = Math.max(0, Number(document.getElementById("bkAdvance").value) || 0);
+
+    if (!customer || (!draftBookingItems.length && total <= 0)) {
+      alert("Customer ka naam aur kam se kam ek item ya total amount zaroor bharein.");
+      return;
+    }
+
+    const itemsSummary = draftBookingItems.length
+      ? draftBookingItems.map((x) => `${x.name} (${x.size}) x${x.qty}`).join(", ")
+      : "Custom Cake Order";
+
+    bookings.unshift({
+      id: "BK" + Date.now(),
+      customer,
+      phone,
+      items: JSON.parse(JSON.stringify(draftBookingItems)),
+      itemsSummary,
+      date,
+      time,
+      message,
+      total,
+      advance,
+      balance: Math.max(0, total - advance)
+    });
+
+    saveStorage();
+    draftBookingItems = [];
+    document.getElementById("bkCustName").value = "";
+    document.getElementById("bkPhone").value = "";
+    document.getElementById("bkMessage").value = "";
+    document.getElementById("bkTotal").value = 0;
+    document.getElementById("bkAdvance").value = 0;
+    updateBookingBalancePreview();
+    renderDraftBookingItems();
+    renderBookings();
+    setAiStatus("Cake booking save ho gayi: " + customer, false);
+  }
+
+  function moveBookingToBill(id) {
+    const bk = bookings.find((b) => b.id === id);
+    if (!bk) return;
+    document.getElementById("custName").value = bk.phone ? `${bk.customer} (${bk.phone})` : bk.customer;
+
+    if (bk.items && bk.items.length) {
+      bk.items.forEach((row) => {
+        addToCart(null, null, row.qty, {
+          name: row.name + (bk.message ? ` [${bk.message}]` : ""),
+          size: row.size,
+          price: row.price,
+          cost: 0
+        });
+      });
+    } else if (bk.total > 0) {
+      addToCart(null, null, 1, {
+        name: bk.itemsSummary || "Cake Booking",
+        size: "Booking",
+        price: bk.total,
+        cost: 0
+      });
+    }
+
+    if (bk.advance > 0) {
+      document.getElementById("discountType").value = "amt";
+      document.getElementById("discountInput").value = bk.advance;
+      renderCart();
+    }
+    switchTab("pos");
+    setAiStatus("Booking items bill mein aa gaye (Advance ₹" + bk.advance + " adjust kiya gaya).", false);
+  }
+
+  function deleteBooking(id) {
+    if (!confirm("Is cake booking ko hatana hai?")) return;
+    bookings = bookings.filter((b) => b.id !== id);
+    saveStorage();
+    renderBookings();
+  }
+
+  function renderBookings() {
+    document.getElementById("bookingCount").textContent = bookings.length;
+    const el = document.getElementById("bookingList");
+    if (!bookings.length) {
+      el.innerHTML = `<div class="cart-empty">Abhi koi cake booking save nahi hai.</div>`;
+      return;
+    }
+    el.innerHTML = bookings
+      .map(
+        (b) => `
+        <div class="manage-row">
+          <div>
+            <div style="font-weight:700;font-size:14px;">${b.customer} ${b.phone ? "• " + b.phone : ""}</div>
+            <div style="font-size:12px;color:var(--brand-dark);font-weight:600;">${b.itemsSummary}</div>
+            <div style="font-size:12px;font-weight:600;">Total ₹${b.total} • Adv ₹${b.advance} • Baki ₹${b.balance}</div>
+            <div style="font-size:11px;color:var(--muted);">
+              ${b.date || "Date N/A"} ${b.time ? "at " + b.time : ""} ${b.message ? "• Msg: " + b.message : ""}
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:5px;">
+            <button type="button" class="btn-sm btn-move" onclick="moveBookingToBill('${b.id}')">To Bill</button>
+            <button type="button" class="btn-sm btn-del" onclick="deleteBooking('${b.id}')">Del</button>
+          </div>
+        </div>
+      `
+      )
+      .join("");
+  }
+
+  /* Menu Add / Edit / Delete */
+  function applySizePreset(val) {
+    document.getElementById("itemSizes").value = val;
+  }
+
+  function saveMenuItem() {
+    const id = document.getElementById("editItemId").value;
+    const name = (document.getElementById("itemName").value || "").trim();
+    const category = document.getElementById("itemCategory").value;
+    const cost = Number(document.getElementById("itemCost").value) || 0;
+    const sell = Number(document.getElementById("itemSell").value) || 0;
+    const sizesRaw = (document.getElementById("itemSizes").value || "").trim();
+
+    if (!name || sell <= 0) {
+      alert("Item ka naam aur Base Sell Price zaroor bharein.");
+      return;
+    }
+
+    if (id) {
+      const idx = items.findIndex((x) => x.id === id);
+      if (idx !== -1) items[idx] = { id, name, category, cost, sell, sizesRaw, photo: draftPhotoData || "" };
+    } else {
+      items.unshift({ id: "i" + Date.now(), name, category, cost, sell, sizesRaw, photo: draftPhotoData || "" });
+    }
+
+    saveStorage();
+    resetItemForm();
+    renderPosMenu();
+    populateBookingItemDropdown();
+    renderManageList();
+    alert("Item save ho gaya!");
+  }
+
+  function editMenuItem(id) {
+    const it = items.find((x) => x.id === id);
+    if (!it) return;
+    document.getElementById("editItemId").value = it.id;
+    document.getElementById("itemName").value = it.name;
+    document.getElementById("itemCategory").value = it.category;
+    document.getElementById("itemCost").value = it.cost;
+    document.getElementById("itemSell").value = it.sell;
+    document.getElementById("itemSizes").value = it.sizesRaw || "";
+    draftPhotoData = it.photo || "";
+    const fi = document.getElementById("itemPhotoInput");
+    if (fi) fi.value = "";
+    renderPhotoPreview();
+    document.getElementById("formHeading").textContent = "Item Edit Karein";
+    switchTab("items");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function deleteMenuItem(id) {
+    if (!confirm("Kya is item ko delete karna hai?")) return;
+    items = items.filter((x) => x.id !== id);
+    saveStorage();
+    renderPosMenu();
+    populateBookingItemDropdown();
+    renderManageList();
+  }
+
+  function resetItemForm() {
+    document.getElementById("editItemId").value = "";
+    document.getElementById("itemName").value = "";
+    document.getElementById("itemCost").value = "";
+    document.getElementById("itemSell").value = "";
+    document.getElementById("itemSizes").value = "";
+    clearItemPhoto();
+    document.getElementById("formHeading").textContent = "Naya Item Add Karein";
+  }
+
+  function renderManageList() {
+    const q = (document.getElementById("manageSearch").value || "").trim().toLowerCase();
+    const filtered = items.filter((it) => it.name.toLowerCase().includes(q));
+    document.getElementById("savedCount").textContent = items.length;
+
+    document.getElementById("manageList").innerHTML = filtered
+      .map(
+        (it) => `
+        <div class="manage-row">
+          <div class="manage-left">
+            ${it.photo ? `<img src="${it.photo}" class="manage-thumb" alt="${it.name}" />` : ""}
+            <div>
+              <div style="font-weight:700;font-size:14px;">${it.name}</div>
+              <div style="font-size:12px;color:var(--muted);">
+                ${it.category} • Base: ₹${it.sell} ${it.sizesRaw ? "• Sizes: " + it.sizesRaw : ""}
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn-sm" onclick="editMenuItem('${it.id}')">Edit</button>
+            <button type="button" class="btn-sm btn-del" onclick="deleteMenuItem('${it.id}')">Del</button>
+          </div>
+        </div>
+      `
+      )
+      .join("");
+  }
+
+  /* Hisab Render */
+  function renderHisab() {
+    const total = bills.reduce((s, b) => s + b.total, 0);
+    const totalDisc = bills.reduce((s, b) => s + (b.disc || 0), 0);
+    const baki = bills.filter((b) => b.paymentMode === "Baki").reduce((s, b) => s + b.total, 0);
+    const paid = total - baki;
+
+    document.getElementById("histCount").textContent = bills.length;
+    document.getElementById("histDisc").textContent = "₹" + totalDisc;
+    document.getElementById("histPaid").textContent = "₹" + paid;
+    document.getElementById("histBaki").textContent = "₹" + baki;
+    document.getElementById("histTotal").textContent = "₹" + total;
+
+    const list = document.getElementById("billHistoryList");
+    if (!bills.length) {
+      list.innerHTML = `<div class="cart-empty">Abhi koi saved bill nahi hai.</div>`;
+      return;
+    }
+
+    list.innerHTML = bills
+      .map(
+        (b) => `
+        <div class="manage-row">
+          <div>
+            <div style="font-weight:700;font-size:13px;">${b.customer} • ₹${b.total} ${b.disc ? "(Disc ₹" + b.disc + ")" : ""} <span style="font-size:11px;color:var(--brand);">(${b.paymentMode})</span></div>
+            <div style="font-size:11px;color:var(--muted);">${b.time} • ${b.items.map((i) => i.name + " x" + i.qty).join(", ")}</div>
+          </div>
+        </div>
+      `
+      )
+      .join("");
+  }
+
+  function clearAllBills() {
+    if (!confirm("Saari saved bill history delete karni hai?")) return;
+    bills = [];
+    saveStorage();
+    renderHisab();
+  }
+
+  /* Voice & AI Command Bar (Improved with en-IN / hi-IN fallback) */
+  let recognition = null;
+  let listening = false;
+  let voiceLangIndex = 0;
+  const VOICE_LANGS = ["en-IN", "hi-IN"];
+
+  function setAiStatus(msg, isErr = false) {
+    const el = document.getElementById("aiStatus");
+    if (!el) return;
+    el.textContent = msg;
+    el.style.color = isErr ? "#b91c1c" : "#15803d";
+  }
+
+  function toggleVoice() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const inp = document.getElementById("aiInput");
+
+    if (!SR) {
+      if (inp) inp.focus();
+      setAiStatus("Is browser/device mein direct Voice API nahi hai—box mein likh kar Run dabayein.", true);
+      return;
+    }
+
+    if (location.protocol !== "https:" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+      if (inp) inp.focus();
+      setAiStatus("Voice ke liye HTTPS zaroori hai. Abhi box mein likh kar Run dabayein.", true);
+      return;
+    }
+
+    if (!recognition) {
+      recognition = new SR();
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        listening = true;
+        const b = document.getElementById("micBtn");
+        if (b) {
+          b.textContent = "⏹ Sun raha...";
+          b.classList.add("listening");
+        }
+        setAiStatus("Bolna shuru karein (" + recognition.lang + ")...", false);
+      };
+
+      recognition.onresult = (ev) => {
+        const text = (ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) || "";
+        if (inp) inp.value = text;
+        runAiCommand(text);
+      };
+
+      recognition.onerror = (ev) => {
+        const err = ev && ev.error ? ev.error : "unknown";
+        if (err === "language-not-supported" || err === "no-speech") {
+          voiceLangIndex = (voiceLangIndex + 1) % VOICE_LANGS.length;
+        }
+        if (inp) inp.focus();
+        setAiStatus("Voice error (" + err + ")—dubara try karein ya text box se Run dabayein.", true);
+      };
+
+      recognition.onend = () => {
+        listening = false;
+        const b = document.getElementById("micBtn");
+        if (b) {
+          b.textContent = "🎤 Bolen";
+          b.classList.remove("listening");
+        }
+      };
+    }
+
+    recognition.lang = VOICE_LANGS[voiceLangIndex];
+
+    if (listening) {
+      recognition.stop();
+    } else {
+      try {
+        recognition.start();
+      } catch (e) {
+        if (inp) inp.focus();
+        setAiStatus("Mic start nahi ho paya—text box mein likh kar Run dabayein.", true);
+      }
+    }
+  }
+
+  function runAiCommand(overrideText) {
+    const raw = (typeof overrideText === "string" ? overrideText : document.getElementById("aiInput").value || "").trim();
+    if (!raw) return setAiStatus("Pehle koi command likhein ya bolein.", true);
+
+    const low = raw.toLowerCase();
+
+    if (low.includes("review")) { openGoogleReview(); return setAiStatus("Google Review link khola gaya."); }
+    if (low.includes("coupon")) { revealScratchCoupon(); return setAiStatus("Scratch coupon reveal kiya gaya."); }
+    if (low.includes("booking") || low.includes("cake book")) { switchTab("booking"); return setAiStatus("Cake Booking tab khola gaya."); }
+    if (low.includes("hisab")) { switchTab("hisab"); return setAiStatus("Hisab tab khola gaya."); }
+    if (low.includes("billing") || low.includes("bill tab")) { switchTab("pos"); return setAiStatus("Billing tab khola gaya."); }
+
+    if (low.includes("whatsapp")) { shareWhatsApp(); return; }
+    if (low.includes("pdf") || low.includes("print")) { window.print(); return; }
+    if (low.includes("bill save") || low === "save" || low.includes("save karo")) { saveBill(); return; }
+    if (low.includes("clear bill") || low.includes("bill khali")) { clearCart(); return setAiStatus("Bill clear kiya gaya."); }
+
+    if (low.includes("upi")) { setPaymentMode("UPI"); return setAiStatus("Payment mode UPI set kiya gaya."); }
+    if (low.includes("cash")) { setPaymentMode("Cash"); return setAiStatus("Payment mode Cash set kiya gaya."); }
+    if (low.includes("baki") || low.includes("udhar")) { setPaymentMode("Baki"); return setAiStatus("Payment mode Baki set kiya gaya."); }
+
+    if (low.includes("discount") || low.includes("off") || low.includes("chhoot")) {
+      const m = low.match(/(\d+(?:\.\d+)?)/);
+      if (m) {
+        document.getElementById("discountType").value = low.includes("%") ? "pct" : "amt";
+        document.getElementById("discountInput").value = m[1];
+        renderCart();
+        return setAiStatus("Discount " + m[1] + (low.includes("%") ? "%" : "₹") + " lagaya gaya.");
+      }
+      return setAiStatus("Discount amount nahi samajh aaya.", true);
+    }
+
+    const qtyMatch = low.match(/^\s*(\d+)\s+/);
+    const qty = qtyMatch ? parseInt(qtyMatch[1], 10) : 1;
+
+    const sizeMatch = low.match(/\b(450\s*g|500\s*g|900\s*g|1350\s*g|1\s*kg|1\.5\s*kg|2\s*kg|small|medium|large)\b/i);
+    const sizeLabel = sizeMatch ? sizeMatch[1].replace(/\s+/g, "") : null;
+
+    const cleanedName = low
+      .replace(/^\s*\d+\s+/, "")
+      .replace(/\b(450\s*g|500\s*g|900\s*g|1350\s*g|1\s*kg|1\.5\s*kg|2\s*kg|small|medium|large)\b/gi, "")
+      .replace(/\b(add|karo|lagao|daalo|please|aur)\b/gi, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    const matched = items.find((it) => it.name.toLowerCase().includes(cleanedName) || cleanedName.includes(it.name.toLowerCase()));
+    if (matched) {
+      addToCart(matched.id, sizeLabel, qty);
+      return setAiStatus(`Added: ${qty} × ${matched.name}${sizeLabel ? " (" + sizeLabel + ")" : ""}`);
+    }
+
+    setAiStatus('Item match nahi hua: "' + raw + '"', true);
+  }
+
+  /* Initial Render */
+  renderPosMenu();
+  renderScratchCoupon();
+  renderCart();
+  populateBookingItemDropdown();
+  renderDraftBookingItems();
+  renderBookings();
+  renderPhotoPreview();
+  renderManageList();
+</script>
+</body>
+</html>
